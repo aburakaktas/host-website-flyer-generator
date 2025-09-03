@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   try {
     console.log('PDF generation request received');
     
-    const { image, qr } = await request.json();
+    const { image, qr, language = 'en' } = await request.json();
 
     if (!image || !qr) {
       console.error('Missing image or QR code data');
@@ -61,7 +61,8 @@ export async function POST(request: NextRequest) {
       image,
       qr,
       holiduLogo: holiduLogoUrl,
-      bgShape: bgShapeUrl
+      bgShape: bgShapeUrl,
+      language
     });
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

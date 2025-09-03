@@ -40,7 +40,7 @@ async function extractMainImage(url: string): Promise<string | null> {
 
 export async function POST(req: NextRequest) {
   try {
-    const { url } = await req.json();
+    const { url, language = 'en' } = await req.json();
     if (!url) return NextResponse.json({ error: 'No URL provided' }, { status: 400 });
     const imageUrl = await extractMainImage(url);
     if (!imageUrl) return NextResponse.json({ error: 'Could not extract image' }, { status: 422 });
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     // Generate QR code as base64
     const qrBase64 = await QRCode.toDataURL(url, { margin: 0, width: 256 });
 
-    return NextResponse.json({ image: imgBase64, qr: qrBase64 });
+    return NextResponse.json({ image: imgBase64, qr: qrBase64, language });
   } catch (error) {
     console.error('Error in flyer generation:', error);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });

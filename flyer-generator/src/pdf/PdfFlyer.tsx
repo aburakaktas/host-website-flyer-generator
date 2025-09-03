@@ -116,33 +116,63 @@ interface PdfFlyerProps {
   qr: string;    // QR code image URL (should be data URL or public URL)
   holiduLogo: string; // logo image URL
   bgShape: string;    // background shape image URL
+  language?: string; // language code
 }
 
-export const PdfFlyer: React.FC<PdfFlyerProps> = ({ image, qr, holiduLogo, bgShape }) => (
-  <Document>
-    <Page size="A4" style={styles.page}>
-      {/* Property image */}
-      <Image src={image} style={styles.flyerImage} />
-      {/* Left section */}
-      <View style={styles.leftSection}>
-        <View>
-          <Text style={styles.headline}>Love this place?</Text>
-          <Text style={styles.subheadline}>Secure the best price</Text>
-          <Text style={styles.subtext}>
-            {/* eslint-disable-next-line react/no-unescaped-entities */}
-            Booking sites charge commission, we don't. Scan the QR Code to book next year's stay on our official website and <Text style={{ fontWeight: 700, fontFamily: 'Inter' }}>save up to 15%.</Text>
-          </Text>
+// Translation interface and data for PDF
+interface Translations {
+  headline1: string;
+  headline2: string;
+  description: string;
+  scanText: string;
+}
+
+const translations: Record<string, Translations> = {
+  en: {
+    headline1: "Love this place?",
+    headline2: "Secure the best price",
+    description: "Booking sites charge commission, we don't. Scan the QR Code to book next year's stay on our official website and save up to 15%.",
+    scanText: "Scan for the best rate"
+  },
+  de: {
+    headline1: "Gefällt Ihnen dieser Ort?",
+    headline2: "Sichern Sie sich den besten Preis",
+    description: "Buchungsseiten verlangen Provisionen, wir nicht. Scannen Sie den QR-Code, um Ihren Aufenthalt für nächstes Jahr auf unserer offiziellen Website zu buchen und bis zu 15 % zu sparen.",
+    scanText: "Scannen Sie den Code für den besten Preis"
+  }
+};
+
+export const PdfFlyer: React.FC<PdfFlyerProps> = ({ image, qr, holiduLogo, bgShape, language = 'en' }) => {
+  const t = translations[language] || translations.en;
+  
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Property image */}
+        <Image src={image} style={styles.flyerImage} />
+        {/* Left section */}
+        <View style={styles.leftSection}>
+          <View>
+            <Text style={styles.headline}>{t.headline1}</Text>
+            <Text style={styles.subheadline}>{t.headline2}</Text>
+            <Text style={styles.subtext}>
+              {t.description.split(language === 'de' ? 'bis zu 15 % zu sparen.' : 'save up to 15%.')[0]}
+              <Text style={{ fontWeight: 700, fontFamily: 'Inter' }}>
+                {language === 'de' ? 'bis zu 15 % zu sparen.' : 'save up to 15%.'}
+              </Text>
+            </Text>
+          </View>
+          <Image src={holiduLogo} style={styles.holiduLogo} />
         </View>
-        <Image src={holiduLogo} style={styles.holiduLogo} />
-      </View>
-      {/* Right section */}
-      <View style={styles.rightSection}>
-        <Image src={bgShape} style={styles.bgShape} />
-        <View style={styles.qrContainer}>
-          <Image src={qr} style={styles.qrImage} />
+        {/* Right section */}
+        <View style={styles.rightSection}>
+          <Image src={bgShape} style={styles.bgShape} />
+          <View style={styles.qrContainer}>
+            <Image src={qr} style={styles.qrImage} />
+          </View>
+          <Text style={styles.scanText}>{t.scanText}</Text>
         </View>
-        <Text style={styles.scanText}>Scan for the best rate</Text>
-      </View>
-    </Page>
-  </Document>
-); 
+      </Page>
+    </Document>
+  );
+}; 

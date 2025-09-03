@@ -11,6 +11,29 @@ interface FlyerData {
   qr: string;
 }
 
+// Translation interface and data
+interface Translations {
+  headline1: string;
+  headline2: string;
+  description: string;
+  scanText: string;
+}
+
+const translations: Record<string, Translations> = {
+  en: {
+    headline1: "Love this place?",
+    headline2: "Secure the best price",
+    description: "Booking sites charge commission, we don't. Scan the QR Code to book next year's stay on our official website and save up to 15%.",
+    scanText: "Scan for the best rate"
+  },
+  de: {
+    headline1: "Gefällt Ihnen dieser Ort?",
+    headline2: "Sichern Sie sich den besten Preis",
+    description: "Buchungsseiten verlangen Provisionen, wir nicht. Scannen Sie den QR-Code, um Ihren Aufenthalt für nächstes Jahr auf unserer offiziellen Website zu buchen und bis zu 15 % zu sparen.",
+    scanText: "Scannen Sie den Code für den besten Preis"
+  }
+};
+
 export default function Home() {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
@@ -18,6 +41,7 @@ export default function Home() {
   const [flyer, setFlyer] = useState<FlyerData | null>(null);
   const [shareLoading, setShareLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [language, setLanguage] = useState<string>('en');
 
   const validateUrl = (value: string) => {
     try {
@@ -41,7 +65,7 @@ export default function Home() {
       const res = await fetch('/api/flyer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, language }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -70,7 +94,8 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           image: flyer.image,
-          qr: flyer.qr
+          qr: flyer.qr,
+          language
         })
       });
 
@@ -114,7 +139,8 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           image: flyer.image,
-          qr: flyer.qr
+          qr: flyer.qr,
+          language
         })
       });
 
@@ -192,7 +218,8 @@ export default function Home() {
 
 
   // Remove pxToMm helper and revert Flyer to px units
-  function Flyer({ image, qr }: { image: string; qr: string }) {
+  function Flyer({ image, qr, language }: { image: string; qr: string; language: string }) {
+    const t = translations[language] || translations.en;
     return (
       <div id="flyer-preview" className="relative bg-white overflow-hidden" style={{ width: 794, height: 1123, borderRadius: 30 }}>
         <div id="flyer-print-wrapper" style={{ width: 794, height: 1123, position: 'relative' }}>
@@ -216,11 +243,14 @@ export default function Home() {
             {/* Headline and subtext */}
             <div className="flex flex-col gap-[28px] items-start w-full">
               <div className="flex flex-col gap-[14px] w-full">
-                <div className="text-[49px] font-bold font-satoshi text-[#00809D] leading-[51px] w-full">Love this place?</div>
-                <div className="text-[49px] font-bold font-satoshi text-[#45423E] leading-[51px] w-full">Secure the best price</div>
+                <div className="text-[49px] font-bold font-satoshi text-[#00809D] leading-[51px] w-full">{t.headline1}</div>
+                <div className="text-[49px] font-bold font-satoshi text-[#45423E] leading-[51px] w-full">{t.headline2}</div>
               </div>
               <div className="text-[12px] font-inter text-black w-full leading-[16px]">
-                Booking sites charge commission, we don&apos;t. Scan the QR Code to book next year&apos;s stay on our official website and <span className="font-bold">save up to 15%.</span>
+                {t.description.split('save up to 15%.')[0]}
+                <span className="font-bold">
+                  {language === 'de' ? 'bis zu 15 % zu sparen.' : 'save up to 15%.'}
+                </span>
               </div>
             </div>
             {/* Holidu logo (PNG) */}
@@ -242,7 +272,7 @@ export default function Home() {
             </div>
             {/* Caption below QR */}
             <div className="absolute font-black font-satoshi text-white text-[18px] text-center scan-rate-text" style={{ left: 92, top: 314, width: 137, transform: 'translateX(-50%)' }}>
-              Scan for the best rate
+              {t.scanText}
             </div>
           </div>
         </div>
@@ -285,6 +315,22 @@ export default function Home() {
                 <div className="pointer-events-none absolute inset-0 border border-[#AFAAA5] rounded-md" />
               </div>
               {error && <span className="text-red-600 text-xs mt-1">{error}</span>}
+            </div>
+            <div className="flex flex-col items-start w-full gap-2">
+              <div className="font-inter text-[16px] text-[#2B2926] leading-[24px] tracking-[-0.176px] pb-2">Language</div>
+              <div className="relative w-full">
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  disabled={loading}
+                  className="w-full bg-white rounded-md px-3 py-3 text-[16px] text-[#2B2926] border border-[#AFAAA5] focus:outline-[#00809D] font-inter tracking-[-0.176px] leading-[24px] cursor-pointer"
+                  style={{ minHeight: 48 }}
+                >
+                  <option value="en">English - Default</option>
+                  <option value="de">German</option>
+                </select>
+                <div className="pointer-events-none absolute inset-0 border border-[#AFAAA5] rounded-md" />
+              </div>
             </div>
             <div className="bg-[#00809D] rounded-lg w-full flex flex-row items-center justify-center px-6 py-3">
               <button
@@ -338,7 +384,7 @@ export default function Home() {
                   </button>
                 </div>
               </div>
-              <Flyer image={flyer.image} qr={flyer.qr} />
+              <Flyer image={flyer.image} qr={flyer.qr} language={language} />
             </div>
           )}
         </div>

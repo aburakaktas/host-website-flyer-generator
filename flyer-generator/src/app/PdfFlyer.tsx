@@ -110,19 +110,45 @@ interface PdfFlyerProps {
   qr: string;    // QR code image URL (should be data URL or public URL)
   holiduLogo: string; // logo image URL
   bgShape: string;    // background shape image URL
+  language?: string; // language code
 }
 
-export const PdfFlyer: React.FC<PdfFlyerProps> = ({ image, qr, holiduLogo, bgShape }) =>
-  React.createElement(Document, null,
+// Translation interface and data for PDF
+interface Translations {
+  headline1: string;
+  headline2: string;
+  description: string;
+  scanText: string;
+}
+
+const translations: Record<string, Translations> = {
+  en: {
+    headline1: "Love this place?",
+    headline2: "Secure the best price",
+    description: "Booking sites charge commission, we don't. Scan the QR Code to book next year's stay on our official website and save up to 15%.",
+    scanText: "Scan for the best rate"
+  },
+  de: {
+    headline1: "Gefällt Ihnen dieser Ort?",
+    headline2: "Sichern Sie sich den besten Preis",
+    description: "Buchungsseiten verlangen Provisionen, wir nicht. Scannen Sie den QR-Code, um Ihren Aufenthalt für nächstes Jahr auf unserer offiziellen Website zu buchen und bis zu 15 % zu sparen.",
+    scanText: "Scannen Sie den Code für den besten Preis"
+  }
+};
+
+export const PdfFlyer: React.FC<PdfFlyerProps> = ({ image, qr, holiduLogo, bgShape, language = 'en' }) => {
+  const t = translations[language] || translations.en;
+  
+  return React.createElement(Document, null,
     React.createElement(Page, { size: 'A4', style: styles.page },
       React.createElement(Image, { src: image, style: styles.flyerImage }),
       React.createElement(View, { style: styles.leftSection },
         React.createElement(View, null,
-          React.createElement(Text, { style: styles.headline }, 'Love this place?'),
-          React.createElement(Text, { style: styles.subheadline }, 'Secure the best price'),
+          React.createElement(Text, { style: styles.headline }, t.headline1),
+          React.createElement(Text, { style: styles.subheadline }, t.headline2),
           React.createElement(Text, { style: styles.subtext },
-            "Booking sites charge commission, we don't. Scan the QR Code to book next year's stay on our official website and ",
-            React.createElement(Text, { style: { fontWeight: 700 } }, 'save up to 15%.')
+            t.description.split(language === 'de' ? 'bis zu 15 % zu sparen.' : 'save up to 15%.')[0],
+            React.createElement(Text, { style: { fontWeight: 700 } }, language === 'de' ? 'bis zu 15 % zu sparen.' : 'save up to 15%.')
           )
         ),
         React.createElement(Image, { src: holiduLogo, style: styles.holiduLogo })
@@ -132,7 +158,8 @@ export const PdfFlyer: React.FC<PdfFlyerProps> = ({ image, qr, holiduLogo, bgSha
         React.createElement(View, { style: styles.qrContainer },
           React.createElement(Image, { src: qr, style: styles.qrImage })
         ),
-        React.createElement(Text, { style: styles.scanText }, 'Scan for the best rate')
+        React.createElement(Text, { style: styles.scanText }, t.scanText)
       )
     )
-  ); 
+  );
+}; 

@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto';
 interface ShareData {
   image: string;
   qr: string;
+  language?: string;
 }
 
 // Vercel KV import with fallback for local development
@@ -43,7 +44,7 @@ const cleanupOldEntries = () => {
 export async function POST(request: NextRequest) {
   try {
     console.log('Share API POST called');
-    const { image, qr } = await request.json();
+    const { image, qr, language = 'en' } = await request.json();
 
     if (!image || !qr) {
       console.error('Missing image or QR code data');
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
 
     // Generate a unique ID
     const shareId = randomUUID();
-    const shareData: ShareData = { image, qr };
+    const shareData: ShareData = { image, qr, language };
 
     console.log('KV status:', kv ? 'available' : 'null');
 
